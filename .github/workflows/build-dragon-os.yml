@@ -23,7 +23,7 @@ jobs:
 
       - name: Clone Official pi-gen (32-bit ARMv6 compatible)
         run: |
-          git clone --depth 1 --branch bookworm https://github.com
+          git clone --depth 1 --branch bookworm https://github.com/RPi-Distro/pi-gen.git
           rm -rf pi-gen/stage3 pi-gen/stage4 pi-gen/stage5
           touch pi-gen/stage2/SKIP_IMAGES
 
