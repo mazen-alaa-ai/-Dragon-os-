@@ -1,0 +1,48 @@
+name: Build Dragon OS (Pi Zero WH)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-dragon-os:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Dragon OS Repository
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y coreutils quilt parted qemu-user-static debootstrap zerofree zip dosfstools e2fsprogs libarchive-tools libcap2-bin grep rsync xz-utils file git curl bc gpg pigz python3-pil
+
+      - name: Generate Fiery Dragon OS Graphics & Wallpapers
+        run: |
+          python3 scripts/generate_assets.py
+
+      - name: Clone Official pi-gen (32-bit ARMv6 compatible)
+        run: |
+          git clone --depth 1 --branch bookworm https://github.com
+          rm -rf pi-gen/stage3 pi-gen/stage4 pi-gen/stage5
+          touch pi-gen/stage2/SKIP_IMAGES
+
+      - name: Inject Dragon OS Stage & Config
+        run: |
+          cp config/pi-gen-config pi-gen/config
+          cp -r stage-dragon pi-gen/stage-dragon
+          mkdir -p pi-gen/stage-dragon/00-dragon-desktop/files/assets
+          cp -r assets/* pi-gen/stage-dragon/00-dragon-desktop/files/assets/
+          chmod +x pi-gen/stage-dragon/prerun.sh
+          chmod +x pi-gen/stage-dragon/00-dragon-desktop/01-run.sh
+
+      - name: Build Dragon OS IMG
+        run: |
+          cd pi-gen
+          sudo ./build.sh
+
+      - name: Upload Dragon OS Bootable IMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: DragonOS-PiZeroWH-IMG
+          path: pi-gen/deploy/*.zip
