@@ -128,6 +128,24 @@ clock_format = %H:%M
 clock_font = Sans Bold 10
 clock_font_color = #F8ECE8 100
 EOF
+mkdir -p "${ROOTFS_DIR}/etc/lightdm/lightdm.conf.d"
+cat << "EOF" > "${ROOTFS_DIR}/etc/lightdm/lightdm.conf.d/10-require-login.conf"
+[Seat:*]
+autologin-user=
+greeter-hide-users=false
+EOF
+
+cat << "EOF" > "${ROOTFS_DIR}/usr/share/applications/dragon-passwd.desktop"
+[Desktop Entry]
+Name=Change Password
+Comment=Change your Dragon OS login password
+Exec=lxterminal -e "bash -c 'echo \"=== Change Dragon OS Password ===\"; passwd; echo \"Done! Press Enter to close.\"; read'"
+Icon=dialog-password
+Terminal=false
+Type=Application
+Categories=Settings;System;
+EOF
+cp "${ROOTFS_DIR}/usr/share/applications/dragon-passwd.desktop" "${USER_HOME}/Desktop/"
 echo "dragon ALL=(ALL) NOPASSWD: /usr/bin/apt-get" > "${ROOTFS_DIR}/etc/sudoers.d/dragon-store"
 chmod 0440 "${ROOTFS_DIR}/etc/sudoers.d/dragon-store"
 on_chroot << EOF
