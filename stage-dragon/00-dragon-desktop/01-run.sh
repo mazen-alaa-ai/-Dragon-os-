@@ -128,7 +128,8 @@ clock_format = %H:%M
 clock_font = Sans Bold 10
 clock_font_color = #F8ECE8 100
 EOF
-
+echo "dragon ALL=(ALL) NOPASSWD: /usr/bin/apt-get" > "${ROOTFS_DIR}/etc/sudoers.d/dragon-store"
+chmod 0440 "${ROOTFS_DIR}/etc/sudoers.d/dragon-store"
 on_chroot << EOF
 chown -R dragon:dragon /home/dragon
 chmod +x /home/dragon/Desktop/*.desktop
