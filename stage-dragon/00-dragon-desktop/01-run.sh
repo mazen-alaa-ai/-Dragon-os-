@@ -23,7 +23,7 @@ apt-get install -y --no-install-recommends \
   xserver-xorg x11-xserver-utils xinit openbox obconf tint2 pcmanfm \
   lightdm lightdm-gtk-greeter netsurf-gtk lxterminal \
   network-manager network-manager-gnome bluez blueman \
-  python3-tk python3-pil librsvg2-common
+  python3-tk python3-pil librsvg2-common feh
 EOF
 
 mkdir -p "${ROOTFS_DIR}/usr/share/dragon-os/icons"
@@ -96,7 +96,7 @@ cp "${ROOTFS_DIR}/usr/share/applications/fire-ai.desktop" "${USER_HOME}/Desktop/
 cp "${ROOTFS_DIR}/usr/share/applications/dragon-wallpaper.desktop" "${USER_HOME}/Desktop/"
 
 cat << 'EOF' > "${USER_HOME}/.config/openbox/autostart"
-pcmanfm --desktop --set-wallpaper=/usr/share/dragon-os/wallpaper/dragon-fire.png --wallpaper-mode=stretch &
+feh --bg-scale /usr/share/dragon-os/wallpaper/dragon-fire.png &
 tint2 &
 nm-applet &
 blueman-applet &
