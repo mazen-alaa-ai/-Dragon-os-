@@ -22,7 +22,8 @@ jobs:
         run: |
           xz -d *.img.xz
           mv *.img dragon-os.img
-          git clone --depth 1 https://github.com
+          REPO="dhruvvyas90/qemu-rpi-kernel"
+          git clone --depth 1 "https://github.com{REPO}.git"
           qemu-system-arm \
             -kernel qemu-rpi-kernel/kernel-qemu-5.10.63-bullseye \
             -cpu arm1176 -m 256 -M versatilepb \
