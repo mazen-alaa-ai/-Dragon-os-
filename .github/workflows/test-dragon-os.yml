@@ -30,15 +30,17 @@ jobs:
             -cpu arm1176 -m 256 -M versatilepb \
             -dtb qemu-rpi-kernel/versatile-pb-bullseye-5.10.63.dtb \
             -no-reboot \
-            -append "root=/dev/sda2 panic=1 rootfstype=ext4 rw" \
+            -append "root=/dev/sda2 panic=1 rootfstype=ext4 rw init=/bin/systemd console=ttyAMA0,115200" \
             -drive "file=dragon-os.img,index=0,media=disk,format=raw" \
-            -display none -monitor unix:/tmp/qemu-mon,server,nowait &
-          sleep 180
+            -display vnc=:1 -serial file:boot.log -monitor unix:/tmp/qemu-mon,server,nowait &
+          sleep 240
           echo "screendump /tmp/boot.ppm" | socat - UNIX-CONNECT:/tmp/qemu-mon || true
           convert /tmp/boot.ppm boot-screenshot.png || true
 
-      - name: Upload Boot Screenshot
+      - name: Upload Boot Screenshot & Log
         uses: actions/upload-artifact@v4
         with:
           name: DragonOS-Boot-Screenshot
-          path: boot-screenshot.png
+          path: |
+            boot-screenshot.png
+            boot.log
