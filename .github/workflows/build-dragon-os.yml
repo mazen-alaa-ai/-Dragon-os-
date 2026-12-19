@@ -42,7 +42,7 @@ jobs:
           cd pi-gen
           sudo ./build.sh
 
-          - name: Upload Dragon OS Bootable IMG
+    - name: Upload Dragon OS Bootable IMG
       uses: actions/upload-artifact@v4
       with:
         name: Dragon-OS-PiZeroWH-Image
