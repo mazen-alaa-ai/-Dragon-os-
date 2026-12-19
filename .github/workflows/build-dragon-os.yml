@@ -37,10 +37,10 @@ jobs:
           chmod +x pi-gen/stage-dragon/prerun.sh
           chmod +x pi-gen/stage-dragon/00-dragon-desktop/01-run.sh
 
-      - name: Build Dragon OS IMG
-        run: |
-          cd pi-gen
-          sudo ./build.sh
+        - name: Build Dragon OS IMG
+      run: |
+        cd pi-gen
+        sudo ./build.sh
 
     - name: Upload Dragon OS Bootable IMG
       uses: actions/upload-artifact@v4
@@ -49,6 +49,7 @@ jobs:
         path: |
           pi-gen/deploy/*.xz
           pi-gen/deploy/*.img
+          
           
         
     
