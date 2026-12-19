@@ -1,46 +1,51 @@
-name: Test Boot Dragon OS
+name: Build Dragon OS (Pi Zero WH)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
-  test-boot:
+  build-dragon-os:
     runs-on: ubuntu-22.04
     steps:
-      - name: Install QEMU & Tools
+      - name: Checkout Dragon OS Repository
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-arm xz-utils git imagemagick socat
+          sudo apt-get install -y coreutils quilt parted qemu-user-static debootstrap zerofree zip dosfstools e2fsprogs libarchive-tools libcap2-bin grep rsync xz-utils file git curl bc gpg pigz python3-pil
+          sudo apt-get install -y arch-test
 
-      - name: Download Built Dragon OS Artifact
-        uses: dawidd6/action-download-artifact@v6
-        with:
-          workflow: build-dragon-os.yml
-          name: Dragon-OS-PiZeroWH-Image
-
-      - name: Extract Image & Boot in QEMU
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Generate Fiery Dragon OS Graphics & Wallpapers
         run: |
-          xz -d *.img.xz
-          mv *.img dragon-os.img
-          gh repo clone dhruvvyas90/qemu-rpi-kernel -- --depth 1
-          qemu-system-arm \
-            -kernel qemu-rpi-kernel/kernel-qemu-5.10.63-bullseye \
-            -cpu arm1176 -m 256 -M versatilepb \
-            -dtb qemu-rpi-kernel/versatile-pb-bullseye-5.10.63.dtb \
-            -no-reboot \
-            -append "root=/dev/sda2 panic=1 rootfstype=ext4 rw init=/bin/systemd console=ttyAMA0,115200" \
-            -drive "file=dragon-os.img,index=0,media=disk,format=raw" \
-            -display vnc=:1 -serial file:boot.log -monitor unix:/tmp/qemu-mon,server,nowait &
-          sleep 240
-          echo "screendump /tmp/boot.ppm" | socat - UNIX-CONNECT:/tmp/qemu-mon || true
-          convert /tmp/boot.ppm boot-screenshot.png || true
+          python3 scripts/generate_assets.py
 
-      - name: Upload Boot Screenshot & Log
+      - name: Clone Official pi-gen (32-bit ARMv6 compatible)
+        run: |
+          git clone --depth 1 --branch bookworm https://github.com
+          rm -rf pi-gen/stage3 pi-gen/stage4 pi-gen/stage5
+          touch pi-gen/stage2/SKIP_IMAGES
+
+      - name: Inject Dragon OS Stage & Config
+        run: |
+          cp config/pi-gen-config pi-gen/config
+          cp -r stage-dragon pi-gen/stage-dragon
+          mkdir -p pi-gen/stage-dragon/00-dragon-desktop/files/assets
+          cp -r assets/* pi-gen/stage-dragon/00-dragon-desktop/files/assets/
+          chmod +x pi-gen/stage-dragon/prerun.sh
+          chmod +x pi-gen/stage-dragon/00-dragon-desktop/01-run.sh
+
+      - name: Build Dragon OS IMG
+        run: |
+          cd pi-gen
+          sudo ./build.sh
+
+      - name: Upload Dragon OS Bootable IMG
         uses: actions/upload-artifact@v4
         with:
-          name: DragonOS-Boot-Screenshot
+          name: Dragon-OS-PiZeroWH-Image
           path: |
-            boot-screenshot.png
-            boot.log
+            pi-gen/deploy/*.xz
+            pi-gen/deploy/*.img
