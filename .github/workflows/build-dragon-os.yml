@@ -37,7 +37,7 @@ jobs:
           chmod +x pi-gen/stage-dragon/prerun.sh
           chmod +x pi-gen/stage-dragon/00-dragon-desktop/01-run.sh
 
-        - name: Build Dragon OS IMG
+    - name: Build Dragon OS IMG
       run: |
         cd pi-gen
         sudo ./build.sh
