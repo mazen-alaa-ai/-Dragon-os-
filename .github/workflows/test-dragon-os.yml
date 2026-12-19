@@ -1,0 +1,42 @@
+name: Test Boot Dragon OS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-boot:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install QEMU & Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm xz-utils git imagemagick
+
+      - name: Download Built Dragon OS Artifact
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: build-dragon-os.yml
+          name: Dragon-OS-PiZeroWH-Image
+
+      - name: Extract Image & Boot in QEMU
+        run: |
+          xz -d *.img.xz
+          mv *.img dragon-os.img
+          git clone --depth 1 https://github.com
+          qemu-system-arm \
+            -kernel qemu-rpi-kernel/kernel-qemu-5.10.63-bullseye \
+            -cpu arm1176 -m 256 -M versatilepb \
+            -dtb qemu-rpi-kernel/versatile-pb-bullseye-5.10.63.dtb \
+            -no-reboot \
+            -append "root=/dev/sda2 panic=1 rootfstype=ext4 rw" \
+            -drive "file=dragon-os.img,index=0,media=disk,format=raw" \
+            -display none -monitor unix:/tmp/qemu-mon,server,nowait &
+          sleep 180
+          echo "screendump /tmp/boot.ppm" | socat - UNIX-CONNECT:/tmp/qemu-mon || true
+          convert /tmp/boot.ppm boot-screenshot.png || true
+
+      - name: Upload Boot Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: DragonOS-Boot-Screenshot
+          path: boot-screenshot.png
